@@ -26,6 +26,12 @@
       },
       "hash": "aa5fc638d623f56178d50329d9ad8c541a57fe66"
     },
+    "com.etdofresh.fishyeos": {
+      "version": "file:com.etdofresh.fishyeos",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.firstgeargames.fishnet": {
       "version": "https://github.com/FirstGearGames/FishNet.git?path=Assets/FishNet#4.7.3",
       "depth": 0,
@@ -41,6 +47,16 @@
         "com.unity.modules.ui": "1.0.0"
       },
       "hash": "73f30cf2425dc808a4f463f0a233d386010810b3"
+    },
+    "com.playeveryware.eos": {
+      "version": "https://github.com/EOS-Contrib/eos_plugin_for_unity_upm.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.nuget.newtonsoft-json": "3.0.2",
+        "com.unity.editorcoroutines": "1.0.0"
+      },
+      "hash": "a8d08da90ca03ec5284b46e5190a1c6ee24a184a"
     },
     "com.unity.2d.animation": {
       "version": "13.0.2",
@@ -169,6 +185,13 @@
         "com.unity.nuget.mono-cecil": "1.11.6",
         "com.unity.test-framework.performance": "3.0.3"
       },
+      "url": "https://packages.unity.com"
+    },
+    "com.unity.editorcoroutines": {
+      "version": "1.0.1",
+      "depth": 1,
+      "source": "registry",
+      "dependencies": {},
       "url": "https://packages.unity.com"
     },
     "com.unity.ext.nunit": {

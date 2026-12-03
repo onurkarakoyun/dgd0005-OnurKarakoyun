@@ -115,3 +115,4 @@ InitTestScene*.unity*
 
 # Homework 5: EOS keys (Client Secret!) never on GitHub
 Assets/StreamingAssets/EOS/
+Assets/StreamingAssets/EOS.meta
