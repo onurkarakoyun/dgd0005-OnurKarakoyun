@@ -5,3 +5,37 @@ Onur Karakoyun · DGD0005 Multiplayer Programming · Homework 5
 My Pong is a star: one host in the middle, the guests around it. The star stays; only the road between the PCs changes — from Tugboat (IP) and Unity Relay (join code) to **FishyEOS** (Epic Online Services). The guest types the host's Product User ID: no IP, no join code.
 
 All work is on the branch `p2p`. The EOS keys live in `Assets/StreamingAssets/EOS/`, which is in `.gitignore` — never on GitHub.
+
+---
+
+## Step 1 — A product at Epic
+
+- `.gitignore`: `Assets/StreamingAssets/EOS/` (and `Assets/StreamingAssets/EOS.meta`), committed before any key existed.
+- Epic Developer Portal: product **Pong-OnurKarakoyun**, one client policy of type **Peer2Peer**, one client using that policy.
+
+## Step 2 — Two packages, five keys
+
+- Packages: **EOS Plugin for Unity** (`com.playeveryware.eos` 6.3.1, from `eos_plugin_for_unity_upm`) and **FishyEOS** (`com.etdofresh.fishyeos`).
+- EOS Plugin ▸ EOS Configuration: the five values from the portal, Product Version `1.0`, saved. They live only in `Assets/StreamingAssets/EOS/` — `git status` lists no file there.
+- No EOSManager object in the scene; FishyEOS makes its own.
+- Problem: FishyEOS 0.0.6 did not compile with EOS Plugin 6.3.1 — `'LoginCredentialType' does not contain a definition for 'Password'` (that login type was removed from the newer EOS SDK). Fix: the package is embedded in `Packages/com.etdofresh.fishyeos/` and that one `case` line in `Util/Coroutines/AuthDataLogin.cs` is removed. We never use it: FishyEOS logs in with **DeviceCode**.
+
+## Step 3 — Change the road
+
+NetworkManager object: **FishyEOS** added (Socket Name `FishyEOS`, Auto Authenticate on); TransportManager ▸ Transport = FishyEOS. Tugboat and UnityTransport stay on the object, unused. Paddle, ball and score scripts untouched.
+
+Tested: Play → old **Start Host** → about one second later:
+
+```
+[ServerPeer] Authenticated with EOS Connect. 0002…6522
+[ServerPeer] Started listening for incoming connections.
+[Server] server Started
+[Host] This process is the server AND a client. RTT is 0 ms.
+[Server] Spawned paddle #3 for client 32767: LEFT
+```
+
+(FishyEOS gives the host's own client the id 32767.)
+
+1. **Which scripts did you change in this step?** None — only components on the NetworkManager object changed (FishyEOS added, the TransportManager pointed at it); the game code never sees the road.
+2. **Start Host is slower now. What happens in those seconds?** The EOS SDK starts, logs this PC in to Epic (EOS Connect with a device id, created the first time) to get its Product User ID, and binds a P2P listener on the socket `FishyEOS` — only then is the server Started.
+
