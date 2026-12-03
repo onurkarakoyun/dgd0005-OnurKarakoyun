@@ -112,3 +112,6 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Homework 5: EOS keys (Client Secret!) never on GitHub
+Assets/StreamingAssets/EOS/
