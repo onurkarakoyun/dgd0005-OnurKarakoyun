@@ -1,6 +1,7 @@
 // Pong — the given HUD (Tools/). Put it on an empty "Hud" object.
 // Week 5 Step 2: added Start Host / Stop Host (one process = server + client).
 // Homework 3 Step 6: Host via Relay / Join via Relay and the JOIN CODE label.
+// Homework 5 Step 4: Host P2P / Join P2P through FishyEOS, MY ID label and a Copy button.
 // Start Server / Start Client buttons, the address field, RTT, tick, client count and bytes per second.
 // Your scripts draw through it:
 //   ConnectionHud.Panels.Add(() => "text");   a panel that is redrawn every frame (score, feed, ...)
@@ -11,6 +12,8 @@ using System.Reflection;
 using FishNet;
 using FishNet.Managing;
 using FishNet.Managing.Statistic;
+using FishNet.Transporting;
+using FishNet.Transporting.FishyEOSPlugin;
 using FishNet.Transporting.Tugboat;
 using UnityEngine;
 
@@ -44,6 +47,10 @@ public class ConnectionHud : MonoBehaviour
     private string _joinCode = "";      // what the guest types
     private string _relayCode = "";     // what the host shows
     private bool _relayBusy;            // true while a Relay call is running: hides the buttons (no double rooms)
+
+    // Homework 5 Step 4: FishyEOS. The host's address is its Product User ID (32 characters).
+    private string _myId = "";          // this PC's id, shown while it hosts
+    private string _hostId = "";        // the id the guest pastes
     private NetworkManager _nm;
 
     // bytes per second, measured from the StatisticsManager (Step 10)
@@ -54,6 +61,30 @@ public class ConnectionHud : MonoBehaviour
     private static FieldInfo _inField, _outField, _bytesField;
 
     private GUIStyle _box, _flashStyle, _codeStyle;
+
+    /// Host P2P: the same Start Host (server + client in one process), the road is FishyEOS.
+    private void HostP2P()
+    {
+        _nm.ServerManager.StartConnection();
+        _nm.ClientManager.StartConnection();
+    }
+
+    /// Join P2P: no IP, no join code: the guest tells FishyEOS the host's Product User ID.
+    private void JoinP2P()
+    {
+        FishyEOS eos = _nm.TransportManager.GetTransport<FishyEOS>();
+        if (eos == null) { Debug.LogError("[P2P] No FishyEOS on the NetworkManager object."); return; }
+        eos.RemoteProductUserId = _hostId.Trim();
+        _nm.ClientManager.StartConnection();
+    }
+
+    /// Our id exists only after EOS has logged us in, so it is read when the server is Started.
+    private void OnServerState(ServerConnectionStateArgs args)
+    {
+        if (args.ConnectionState != LocalConnectionState.Started) return;
+        FishyEOS eos = _nm.TransportManager.GetTransport<FishyEOS>();
+        if (eos != null) _myId = eos.LocalProductUserId;
+    }
 
     private async void HostViaRelay()
     {
@@ -83,6 +114,8 @@ public class ConnectionHud : MonoBehaviour
             _port = tugboat.GetPort();
         }
 
+        _nm.ServerManager.OnServerConnectionState += OnServerState;
+
         StatisticsManager sm = _nm.StatisticsManager;
         if (sm != null && sm.TryGetNetworkTrafficStatistics(out _stats))
             _stats.OnNetworkTraffic += OnTraffic;
@@ -92,6 +125,7 @@ public class ConnectionHud : MonoBehaviour
     private void OnDestroy()
     {
         if (_stats != null) _stats.OnNetworkTraffic -= OnTraffic;
+        if (_nm != null) _nm.ServerManager.OnServerConnectionState -= OnServerState;
     }
 
     private void OnTraffic(uint tick, object serverTraffic, object clientTraffic)
@@ -178,7 +212,23 @@ public class ConnectionHud : MonoBehaviour
                 _nm.ClientManager.StopConnection();          // the client half first...
                 _nm.ServerManager.StopConnection(true);      // ...then the server
                 _relayCode = "";
+                _myId = "";
             }
+        }
+
+        // Homework 5 Step 4: host and join through FishyEOS with the host's id.
+        if (!server && !client && !_relayBusy)
+        {
+            if (GUILayout.Button("Host P2P", GUILayout.Height(24))) HostP2P();
+            GUILayout.BeginHorizontal();
+            _hostId = GUILayout.TextField(_hostId, 64, GUILayout.Width(170));
+            if (GUILayout.Button("Join P2P", GUILayout.Height(22))) JoinP2P();
+            GUILayout.EndHorizontal();
+        }
+        else if (server && !string.IsNullOrEmpty(_myId))
+        {
+            GUILayout.Box($"<b>MY ID:</b>\n{_myId}", _box);
+            if (GUILayout.Button("Copy", GUILayout.Height(22))) GUIUtility.systemCopyBuffer = _myId;
         }
 
         // Homework 3 Step 6: the same host and client, through Unity Relay, with a join code instead of an IP.

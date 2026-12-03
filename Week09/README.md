@@ -39,3 +39,9 @@ Tested: Play → old **Start Host** → about one second later:
 1. **Which scripts did you change in this step?** None — only components on the NetworkManager object changed (FishyEOS added, the TransportManager pointed at it); the game code never sees the road.
 2. **Start Host is slower now. What happens in those seconds?** The EOS SDK starts, logs this PC in to Epic (EOS Connect with a device id, created the first time) to get its Product User ID, and binds a P2P listener on the socket `FishyEOS` — only then is the server Started.
 
+## Step 4 — Two buttons and an id
+
+`ConnectionHud`: fields `_myId` and `_hostId`; `HostP2P()` (server + client in this process, through FishyEOS) and `JoinP2P()` (sets FishyEOS `RemoteProductUserId = _hostId`, then starts the client). `OnServerState` listens to `ServerManager.OnServerConnectionState` and, when the state is **Started**, fills `_myId` from FishyEOS `LocalProductUserId` — before that EOS has not logged in yet and there is no id. When nothing runs: **Host P2P**, a text field for the host's id, **Join P2P**. While the server is Started: `MY ID: …` and **Copy** (`GUIUtility.systemCopyBuffer = _myId;`). Stop Host clears `_myId`.
+
+Tested: Host P2P → the HUD shows a 32-character id (`00022bcb…6522`); Copy put exactly the same 32 characters on the clipboard (pasted into a text file: identical).
+
