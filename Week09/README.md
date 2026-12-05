@@ -71,3 +71,24 @@ After Stop Host, on the laptop:
 2. **The host stopped and the guest's game ended. Star or mesh?** A **star**: the guest was connected only to the host, which is the server in the middle, so when the host left the guest had nobody left to talk to; in a mesh the other players would still be connected to each other.
 3. **A third player joins as a spectator. How many connections?** The star has **2** (each guest ↔ host); a mesh of 3 players would have **3** (every pair: 3·2/2), and it grows as n(n−1)/2 instead of n−1.
 
+## Step 6 — Direct or relayed?
+
+`ConnectionHud`: `WatchConnections()` adds an EOS `AddNotifyPeerConnectionEstablished` on the socket `FishyEOS`; it is called in `OnServerState` when the server is Started (where `_myId` is filled). `OnPeer` logs `[P2P] <remote id>: <NetworkType>`. A HUD toggle **Force relay**: `SetRelayControl()` runs at the start of `HostP2P` and `JoinP2P` and sets `RelayControl.ForceRelays` (toggle on) or `RelayControl.AllowRelays` (toggle off).
+
+Desktop = host on home Wi-Fi, laptop = guest on a different internet connection.
+
+| Setting | Host Console says | Guest RTT |
+|---|---|---|
+| AllowRelays (default) | `[P2P] 0002…eff8: DirectConnection` | 133 ms |
+| ForceRelays (toggle on, both PCs) | `[P2P] 0002…eff8: RelayedConnection` | 147 ms |
+
+1. **Which road was faster, and why?** The direct line (133 ms vs 147 ms): the packets go straight from PC to PC, while through the relay every packet makes a detour via Epic's relay server.
+2. **With a direct line your partner learns one thing about you that a relay hides. What?** My public **IP address** (and with it roughly where I am and which internet provider I use); through the relay the guest only sees Epic's server.
+3. **Your game is for strangers. Which setting?** **ForceRelays** — a few milliseconds slower, but no stranger ever gets my players' IP addresses.
+
+---
+
+AI help: Claude (an AI assistant) wrote most of this homework with me: the Host P2P / Join P2P / MY ID / Copy code, `WatchConnections` / `OnPeer` / Force relay, the one-line FishyEOS fix and most of this README; I created the Epic product, typed the five keys myself (never shown to the AI), and ran every test on my two PCs.
+
+Final check: `git status` lists no file under `Assets/StreamingAssets/EOS/` — the keys are only on my PCs.
+
