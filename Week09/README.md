@@ -45,3 +45,29 @@ Tested: Play → old **Start Host** → about one second later:
 
 Tested: Host P2P → the HUD shows a 32-character id (`00022bcb…6522`); Copy put exactly the same 32 characters on the clipboard (pasted into a text file: identical).
 
+## Step 5 — A second PC joins
+
+I did this with **my own laptop** as the second PC, on a different internet connection than my desktop. The laptop cloned this repo (branch `p2p`); the folder `Assets/StreamingAssets/EOS/` was copied to it privately (never GitHub, never a group chat), so both PCs use the same keys.
+
+Desktop: **Host P2P**, Copy → id `00022bcba2614c069a82d69e1b236522`. Laptop: pasted the id → **Join P2P**. We played to 3 points, then I clicked **Stop Host** in the middle of a rally.
+
+| What I do | Host PC (desktop) | Second PC (laptop) |
+|---|---|---|
+| Host P2P, laptop joins | LEFT paddle, `Clients: 2`; HUD RTT 33 ms (one tick — nothing goes over a network) | RIGHT paddle, `ClientId: 1`, **RTT 133 ms** |
+| Play | one ball, one score: **LEFT 3 : 2** | the same ball, the same score and feed |
+| Stop Host | back to the buttons (`Offline`) | the game ended at once: paddles, ball and score gone, `Offline`, Console `[Client] client Stopped` |
+
+Host window and laptop window, in one game:
+
+![Host window (desktop)](step5-host-window.png)
+
+![Guest window (laptop)](step5-guest-window.png)
+
+After Stop Host, on the laptop:
+
+![Guest after Stop Host](step5-guest-after-stop.png)
+
+1. **What did the guest type instead of an IP?** The host's EOS **Product User ID** — 32 characters, copied from the host's HUD and pasted into the guest's text field.
+2. **The host stopped and the guest's game ended. Star or mesh?** A **star**: the guest was connected only to the host, which is the server in the middle, so when the host left the guest had nobody left to talk to; in a mesh the other players would still be connected to each other.
+3. **A third player joins as a spectator. How many connections?** The star has **2** (each guest ↔ host); a mesh of 3 players would have **3** (every pair: 3·2/2), and it grows as n(n−1)/2 instead of n−1.
+
